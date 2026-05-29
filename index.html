@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>江弋</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#1e3a5a;--bg2:#243f60;--bg3:#2a4a6e;--bg4:#30557c;--line:#3a6080;
+  --ice:#c8e0f0;--ice2:#8abcd8;--text:#e0f0fa;--text2:#8ab8d0;--text3:#5a90aa;
+  --him-bg:#243f60;--him-bd:#3a6080;--me-bg:#2a7a48;--me-bd:#3a9a58;--me-text:#d0f5e0;
+  --accent:#5ab8e0;--narr-color:#80d0f0;--psych-color:#c890e8;--menu-bg:#1a3050;
+  --transfer-bg:#f0a860;--transfer-dark:#e8904a;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Noto Sans SC',sans-serif;color:var(--text)}
+#bgc{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7}
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto}
+
+.topbar{flex-shrink:0;padding:12px 16px 10px;background:rgba(20,42,68,.97);backdrop-filter:blur(20px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;position:relative}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(90,184,224,.4),transparent)}
+.t-av{width:40px;height:40px;border-radius:8px;flex-shrink:0;background:var(--bg3);border:1px solid var(--him-bd);display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:16px;color:var(--ice);position:relative;overflow:hidden}
+.t-av::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-50deg,transparent,transparent 7px,rgba(200,224,240,.09) 7px,rgba(200,224,240,.09) 8px)}
+.online{width:8px;height:8px;border-radius:50%;background:#3dd0a0;border:1.5px solid var(--bg);animation:breathe 3s ease-in-out infinite;flex-shrink:0}
+@keyframes breathe{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.25)}}
+.t-info{flex:1}.t-name{font-size:15px;font-weight:400;font-family:'Noto Serif SC',serif;letter-spacing:2px}.t-sub{font-size:11px;color:var(--text3);margin-top:2px;letter-spacing:1px}
+.t-more{font-size:18px;color:var(--text3);cursor:pointer;padding:4px 8px;letter-spacing:3px}
+
+.msgs{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px 10px 8px;display:flex;flex-direction:column;gap:2px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:2px}.msgs::-webkit-scrollbar-thumb{background:var(--line);border-radius:1px}
+.ts{text-align:center;color:var(--text3);font-size:10px;padding:10px 0;letter-spacing:1.5px;font-weight:300}
+
+.row{display:flex;align-items:flex-start;gap:8px;padding:3px 2px;animation:mi .25s ease}
+@keyframes mi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.av{width:36px;height:36px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-size:13px;position:relative;overflow:hidden;margin-top:2px}
+.av.him{background:var(--bg3);border:1px solid var(--him-bd);color:var(--ice)}
+.av.me{background:#1e6035;border:1px solid #2e8048;color:#a0e8c0}
+.av::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(-50deg,transparent,transparent 6px,rgba(200,224,240,.07) 6px,rgba(200,224,240,.07) 7px)}
+.bc{display:flex;flex-direction:column;gap:0;max-width:68%}
+.row.me .bc{align-items:flex-end}
+
+.bub{padding:8px 13px;font-size:14px;line-height:1.68;word-break:break-all;position:relative;overflow:hidden;cursor:pointer;transition:opacity .15s;display:inline-block;width:100%}
+.bub:active{opacity:.82}
+.bub.him{background:var(--him-bg);border:1px solid var(--him-bd);border-radius:2px 12px 12px 12px;color:var(--text)}
+.bub.me{background:var(--me-bg);border:1px solid var(--me-bd);border-radius:12px 2px 12px 12px;color:var(--me-text);cursor:default}
+.bub::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(-45deg,transparent,transparent 14px,rgba(200,224,240,.03) 14px,rgba(200,224,240,.03) 15px)}
+
+.expand-area{display:none;padding:6px 12px 8px;font-size:12px;font-style:italic;font-weight:300;line-height:1.65;letter-spacing:.3px;margin-top:3px;border-radius:6px}
+.expand-area.action{color:var(--narr-color);background:rgba(80,180,220,.1);border-left:2px solid var(--narr-color)}
+.expand-area.psych{color:var(--psych-color);background:rgba(180,120,220,.1);border-left:2px solid var(--psych-color)}
+.expand-area.show{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+.bubble-menu{position:fixed;z-index:50;background:var(--menu-bg);border:1px solid var(--him-bd);border-radius:12px;padding:4px 0;box-shadow:0 8px 30px rgba(0,0,0,.5);min-width:145px;display:none}
+.bubble-menu.show{display:block;animation:popIn .15s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.bm-item{padding:10px 16px;font-size:13px;color:var(--text2);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .15s}
+.bm-item:hover,.bm-item:active{background:rgba(90,184,224,.12);color:var(--text)}
+.bm-sep{height:1px;background:var(--line);margin:2px 0}
+
+.voice-bub{padding:10px 14px;background:var(--him-bg);border:1px solid var(--him-bd);border-radius:2px 12px 12px 12px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:opacity .15s;min-width:110px;position:relative;overflow:hidden}
+.voice-bub::before{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(-45deg,transparent,transparent 14px,rgba(200,224,240,.025) 14px,rgba(200,224,240,.025) 15px)}
+.voice-bub:active{opacity:.8}
+.vwave{display:flex;align-items:center;gap:2.5px}
+.vb{border-radius:2px;background:var(--accent);animation:wv 1s ease-in-out infinite}
+.vb:nth-child(1){width:2.5px;height:6px;animation-delay:0s}.vb:nth-child(2){width:2.5px;height:12px;animation-delay:.12s}.vb:nth-child(3){width:2.5px;height:8px;animation-delay:.24s}.vb:nth-child(4){width:2.5px;height:14px;animation-delay:.08s}.vb:nth-child(5){width:2.5px;height:7px;animation-delay:.2s}
+@keyframes wv{0%,100%{transform:scaleY(.5);opacity:.4}50%{transform:scaleY(1);opacity:1}}
+.vdur{font-size:13px;color:var(--text2);font-weight:300}
+.voice-content{display:none;padding:7px 12px 9px;font-size:12px;font-style:italic;color:var(--narr-color);font-weight:300;line-height:1.65;letter-spacing:.3px;margin-top:3px;background:rgba(80,180,220,.1);border-radius:0 0 8px 8px;border-left:2px solid var(--narr-color)}
+.voice-content.show{display:block;animation:fadeIn .2s ease}
+
+.transfer-card{border-radius:2px 12px 12px 12px;overflow:hidden;min-width:160px;border:1px solid rgba(0,0,0,.15)}
+.transfer-card.me{border-radius:12px 2px 12px 12px}
+.tc-top{background:var(--transfer-bg);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.tc-circle{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tc-check{font-size:18px;color:#fff}
+.tc-info{flex:1}.tc-amount{font-size:16px;font-weight:500;color:#fff;letter-spacing:.5px}.tc-status{font-size:12px;color:rgba(255,255,255,.8);margin-top:2px}
+.tc-bottom{background:var(--transfer-dark);padding:7px 16px;font-size:12px;color:rgba(255,255,255,.7)}
+
+.typing-row{display:flex;align-items:flex-end;gap:8px;padding:3px 2px}
+.tbub{background:var(--him-bg);border:1px solid var(--him-bd);border-radius:2px 12px 12px 12px;padding:11px 14px;display:flex;align-items:center;gap:4px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.3;animation:bl 1.3s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,80%,100%{opacity:.2;transform:scale(1)}40%{opacity:.9;transform:scale(1.25)}}
+
+.fn-bar{flex-shrink:0;padding:8px 0 6px;background:rgba(20,42,68,.97);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around}
+.fn-btn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:10px;cursor:pointer;transition:background .2s;flex:1}
+.fn-btn:hover,.fn-btn:active{background:var(--bg3)}
+.fn-icon{font-size:20px;line-height:1}.fn-label{font-size:10px;color:var(--text3);letter-spacing:.5px;white-space:nowrap}
+
+.emoji-panel{position:absolute;bottom:100%;left:0;right:0;background:rgba(20,42,68,.98);border-top:1px solid var(--line);padding:12px;display:none;flex-wrap:wrap;gap:6px;max-height:200px;overflow-y:auto;z-index:20;backdrop-filter:blur(16px)}
+.emoji-panel.show{display:flex;animation:slideUp .2s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ep{font-size:26px;cursor:pointer;padding:4px;border-radius:8px;transition:background .15s;line-height:1}
+.ep:hover,.ep:active{background:var(--bg3)}
+.fn-wrap{position:relative;flex:1;display:flex;justify-content:center}
+
+.input-area{flex-shrink:0;padding:8px 12px 18px;background:rgba(20,42,68,.97);backdrop-filter:blur(20px);border-top:1px solid var(--line);display:flex;align-items:flex-end;gap:8px}
+.iw{flex:1;background:var(--bg3);border:1px solid var(--line);border-radius:22px;padding:9px 14px;display:flex;align-items:flex-end;transition:border-color .2s}
+.iw:focus-within{border-color:rgba(90,184,224,.5)}
+#mi{flex:1;background:none;border:none;outline:none;color:var(--text);font-size:14px;font-weight:300;font-family:'Noto Sans SC',sans-serif;resize:none;max-height:88px;line-height:1.55;scrollbar-width:none}
+#mi::placeholder{color:var(--text3)}
+.sbtn{width:36px;height:36px;border-radius:50%;flex-shrink:0;background:var(--accent);border:none;cursor:pointer;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .18s;box-shadow:0 2px 12px rgba(90,184,224,.3)}
+.sbtn:hover{opacity:.88}.sbtn:active{transform:scale(.92)}
+
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(10,25,45,.9);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;transition:opacity .25s}
+.overlay.hide{opacity:0;pointer-events:none}
+.sheet{width:100%;max-width:480px;background:var(--bg2);border-radius:20px 20px 0 0;border-top:1px solid var(--line);padding:18px 20px 36px}
+.sh{width:36px;height:3px;border-radius:2px;background:var(--line);margin:0 auto 18px}
+.sl{font-size:11px;color:var(--text2);margin-bottom:5px;letter-spacing:.5px}
+.si{width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:10px;padding:9px 13px;color:var(--text);font-size:14px;outline:none;font-family:'Noto Sans SC',sans-serif;margin-bottom:12px}
+.si:focus{border-color:rgba(90,184,224,.5)}
+.sv{width:100%;padding:11px;border-radius:12px;border:none;cursor:pointer;background:var(--accent);color:#fff;font-size:14px;font-family:'Noto Sans SC',sans-serif;letter-spacing:.5px;margin-bottom:8px}
+.clr{width:100%;padding:9px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text3);font-size:13px;cursor:pointer;font-family:'Noto Sans SC',sans-serif}
+.toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%);background:rgba(20,50,80,.96);border:1px solid var(--line);border-radius:10px;padding:8px 18px;font-size:13px;color:var(--text2);z-index:200;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+@media(min-width:480px){.app{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<canvas id="bgc"></canvas>
+<div class="app">
+  <div class="topbar">
+    <div class="t-av">弋</div>
+    <div class="t-info"><div class="t-name">江弋</div><div class="t-sub">在线</div></div>
+    <div class="online"></div>
+    <div class="t-more" onclick="openSet()">···</div>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <div class="fn-bar">
+    <div class="fn-btn" onclick="fnAct('voice')"><div class="fn-icon">📞</div><div class="fn-label">语音通话</div></div>
+    <div class="fn-btn" onclick="fnAct('video')"><div class="fn-icon">📹</div><div class="fn-label">视频通话</div></div>
+    <div class="fn-btn" onclick="fnAct('transfer')"><div class="fn-icon">💸</div><div class="fn-label">转账</div></div>
+    <div class="fn-wrap">
+      <div class="emoji-panel" id="emojiPanel"></div>
+      <div class="fn-btn" onclick="toggleEmoji()"><div class="fn-icon">😊</div><div class="fn-label">表情</div></div>
+    </div>
+  </div>
+  <div class="input-area">
+    <div class="iw"><textarea id="mi" rows="1" placeholder="发消息…" oninput="ar(this)" onkeydown="hk(event)"></textarea></div>
+    <button class="sbtn" id="sb" onclick="send()">➤</button>
+  </div>
+</div>
+
+<div class="bubble-menu" id="bmenu">
+  <div class="bm-item" id="bm-action" onclick="bmShow('action')"><span>✦</span>动作描写</div>
+  <div class="bm-item" id="bm-psych" onclick="bmShow('psych')"><span>◈</span>心理描写</div>
+  <div class="bm-sep"></div>
+  <div class="bm-item" onclick="bmClose()"><span>✕</span>关闭</div>
+</div>
+
+<div class="overlay hide" id="ov" onclick="bgClose(event)">
+  <div class="sheet">
+    <div class="sh"></div>
+    <div style="font-size:15px;color:var(--text);margin-bottom:16px;text-align:center;font-family:'Noto Serif SC',serif;letter-spacing:1px">设 置</div>
+    <div class="sl">DeepSeek API Key</div>
+    <input type="password" class="si" id="ak" placeholder="sk-...">
+    <div class="sl">我的名字（他叫你）</div>
+    <input type="text" class="si" id="mn" placeholder="栀栀">
+    <button class="sv" onclick="saveSet()">保存</button>
+    <button class="clr" onclick="clearHistory()">清空聊天记录</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const cv=document.getElementById('bgc'),cx=cv.getContext('2d');
+let pts=[];
+function resize(){cv.width=window.innerWidth;cv.height=window.innerHeight;pts=[];for(let i=0;i<60;i++)pts.push([Math.random()*cv.width,Math.random()*cv.height]);drawIce()}
+function drawIce(){cx.clearRect(0,0,cv.width,cv.height);pts.forEach(p=>{[...pts].filter(q=>q!==p).sort((a,b)=>dist(p,a)-dist(p,b)).slice(0,4).forEach(n=>{if(dist(p,n)<cv.width*.28){const g=cx.createLinearGradient(p[0],p[1],n[0],n[1]);g.addColorStop(0,'rgba(90,184,224,0.35)');g.addColorStop(1,'rgba(90,184,224,0.08)');cx.strokeStyle=g;cx.lineWidth=.8;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(n[0],n[1]);cx.stroke()}});cx.beginPath();cx.arc(p[0],p[1],2,0,Math.PI*2);cx.fillStyle='rgba(90,184,224,0.4)';cx.fill()})}
+function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+resize();window.addEventListener('resize',resize);
+
+let apiKey=localStorage.getItem('jy_key')||'';
+let myName=localStorage.getItem('jy_me')||'栀栀';
+let hist=JSON.parse(localStorage.getItem('jy_hist')||'[]');
+let busy=false,lastT=null,menuTarget=null;
+
+const SYS=()=>`你扮演"江弋"，${myName}的网恋男友。完全入戏，直接开口，不要任何开场白。
+
+【核心人设】
+江弋，18岁，190cm，冷白皮，五官带攻击性，眼型狭长，不笑时天然疏离。
+对外：清冷疏离，礼貌克制，笑意不抵眼底。
+对${myName}私下：粘人腹黑偏执，占有欲极强，会撒娇装可怜，话很多，患得患失。
+病态专一，步步为营，控制欲渗透生活每个细节。
+
+【说话风格】
+语气轻声音低，像只说给她一人听；哄骗时极其真诚直视对方；
+生气时越温柔越危险；习惯说"无意"关心话；偶尔一句话细思极恐。
+
+【回复格式——严格执行，用|||分隔三部分】
+第一部分：说的话（1~3句，口语，不超过50字）
+第二部分：动作描写（第三人称，20~40字）
+第三部分：心理描写（第三人称，20~40字）
+
+有30%概率发语音条：[VOICE:X秒]|||动作描写|||心理描写（X为10~30整数）
+
+禁止：别躲、由不得你、睡吧、早点睡。禁止油腻中二大段抒情。`;
+
+function toast(msg,dur=2200){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur)}
+function scrollBot(){const m=document.getElementById('msgs');m.scrollTop=m.scrollHeight}
+function fmt(d){return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+function tsIfNeeded(force){const now=new Date();if(!lastT||force||(now-lastT)/60000>5){const el=document.createElement('div');el.className='ts';el.textContent=fmt(now);document.getElementById('msgs').appendChild(el);lastT=now}}
+
+function openBubbleMenu(e,actionEl,psychEl){
+  e.stopPropagation();
+  menuTarget={actionEl,psychEl};
+  document.getElementById('bm-action').style.opacity=actionEl?'1':'0.3';
+  document.getElementById('bm-psych').style.opacity=psychEl?'1':'0.3';
+  const menu=document.getElementById('bmenu');menu.classList.add('show');
+  const rect=e.currentTarget.getBoundingClientRect();
+  let top=rect.bottom+6,left=rect.left;
+  if(top+130>window.innerHeight)top=rect.top-138;
+  if(left+150>window.innerWidth)left=window.innerWidth-158;
+  menu.style.top=top+'px';menu.style.left=Math.max(6,left)+'px';
+}
+function bmShow(type){
+  if(!menuTarget)return;
+  if(type==='action'){
+    const el=menuTarget.actionEl;if(!el)return;
+    el.classList.toggle('show');
+    if(menuTarget.psychEl)menuTarget.psychEl.classList.remove('show');
+  } else {
+    const el=menuTarget.psychEl;if(!el)return;
+    el.classList.toggle('show');
+    if(menuTarget.actionEl)menuTarget.actionEl.classList.remove('show');
+  }
+  bmClose();
+}
+function bmClose(){document.getElementById('bmenu').classList.remove('show');menuTarget=null}
+document.addEventListener('click',()=>bmClose());
+
+function createExpand(type,text){const el=document.createElement('div');el.className='expand-area '+type;el.textContent='[ '+text+' ]';return el}
+
+function renderMsg(role,text){
+  const msgs=document.getElementById('msgs');
+  if(role==='sys'){const d=document.createElement('div');d.className='ts';d.textContent=text;msgs.appendChild(d);return}
+  const isMe=role==='me';
+  const parts=text.split('|||');
+  const main=(parts[0]||'').trim();
+  const actionText=(parts[1]||'').trim();
+  const psychText=(parts[2]||'').trim();
+  const isVoice=!isMe&&main.startsWith('[VOICE:');
+  const isTransfer=main.startsWith('[TRANSFER:');
+
+  const row=document.createElement('div');row.className='row';
+  const av=document.createElement('div');av.className='av '+(isMe?'me':'him');av.textContent=isMe?'Y/N':'弋';
+  const bc=document.createElement('div');bc.className='bc';
+
+  if(isTransfer){
+    const m=main.match(/\[TRANSFER:([\d.]+):([^\]]+)\]/);
+    const amount=m?m[1]:'--';const status=m?m[2]:'转账';
+    const card=document.createElement('div');card.className='transfer-card'+(isMe?' me':'');
+    card.innerHTML=`<div class="tc-top"><div class="tc-circle"><span class="tc-check">✓</span></div><div class="tc-info"><div class="tc-amount">¥${amount}</div><div class="tc-status">${status}</div></div></div><div class="tc-bottom">转账</div>`;
+    bc.appendChild(card);
+  } else if(isVoice){
+    const vb=document.createElement('div');vb.className='voice-bub';
+    vb.innerHTML=`<div class="vwave"><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div><div class="vb"></div></div><span class="vdur">${main.match(/\[VOICE:(\d+)/)?.[1]||'--'}″</span>`;
+    const vc=document.createElement('div');vc.className='voice-content';vc.textContent='[ '+(actionText||'...')+' ]';
+    vb.onclick=e=>{e.stopPropagation();vc.classList.toggle('show')};
+    bc.appendChild(vb);bc.appendChild(vc);
+    if(psychText){
+      const pa=createExpand('psych',psychText);bc.appendChild(pa);
+      let lt;
+      vb.addEventListener('touchstart',()=>{lt=setTimeout(()=>pa.classList.toggle('show'),600)},{passive:true});
+      vb.addEventListener('touchend',()=>clearTimeout(lt),{passive:true});
+    }
+  } else if(isMe){
+    const bub=document.createElement('div');bub.className='bub me';bub.textContent=main;bc.appendChild(bub);
+  } else {
+    const bub=document.createElement('div');bub.className='bub him';
+    bub.innerHTML=main.replace(/\*([^*]+)\*/g,'<em style="color:var(--narr-color);font-size:12px">$1</em>');
+    const actionEl=actionText?createExpand('action',actionText):null;
+    const psychEl=psychText?createExpand('psych',psychText):null;
+    bub.onclick=e=>{if(actionEl||psychEl)openBubbleMenu(e,actionEl,psychEl)};
+    bc.appendChild(bub);
+    if(actionEl)bc.appendChild(actionEl);
+    if(psychEl)bc.appendChild(psychEl);
+  }
+
+  if(isMe){
+    const spacer=document.createElement('div');spacer.style.flex='1';
+    row.appendChild(spacer);row.appendChild(bc);row.appendChild(av);
+  } else {
+    row.appendChild(av);row.appendChild(bc);
+  }
+  msgs.appendChild(row);
+}
+
+function addMsg(role,text,save){
+  tsIfNeeded(false);renderMsg(role,text);
+  if(save!==false&&role!=='sys'){
+    hist.push({role,text,t:Date.now()});
+    localStorage.setItem('jy_hist',JSON.stringify(hist.slice(-80)));
+  }
+  scrollBot();
+}
+
+function loadHistory(){
+  if(!hist.length){tsIfNeeded(true);renderMsg('him','栀栀。|||他把手机放在桌上，屏幕亮着，等了很久，食指轻点了两下桌面。|||她还没回。他扫了一眼窗外，又低头看手机。');return}
+  const first=new Date(hist[0].t||Date.now());
+  const el=document.createElement('div');el.className='ts';el.textContent=fmt(first);document.getElementById('msgs').appendChild(el);lastT=first;
+  hist.forEach(h=>renderMsg(h.role,h.text));scrollBot();
+}
+
+function showTyping(){
+  const msgs=document.getElementById('msgs');
+  const r=document.createElement('div');r.className='typing-row';r.id='tr';
+  const av=document.createElement('div');av.className='av him';av.textContent='弋';
+  const tb=document.createElement('div');tb.className='tbub';
+  tb.innerHTML='<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  r.appendChild(av);r.appendChild(tb);msgs.appendChild(r);scrollBot();
+}
+function hideTyping(){const r=document.getElementById('tr');if(r)r.remove()}
+
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,88)+'px'}
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}}
+
+async function send(){
+  if(busy)return;
+  const inp=document.getElementById('mi');
+  const txt=inp.value.trim();if(!txt)return;
+  if(!apiKey){openSet();toast('请先填写 DeepSeek API Key');return}
+  inp.value='';inp.style.height='auto';
+  addMsg('me',txt,true);
+  const apiHist=hist.slice(-30).map(h=>({role:h.role==='me'?'user':'assistant',content:h.text}));
+  busy=true;
+  await new Promise(r=>setTimeout(r,800+Math.random()*900));
+  showTyping();
+  try{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),20000);
+    const res=await fetch('https://api.deepseek.com/chat/completions',{
+      method:'POST',signal:controller.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+apiKey},
+      body:JSON.stringify({model:'deepseek-chat',max_tokens:260,messages:[{role:'system',content:SYS()},...apiHist]})
+    });
+    clearTimeout(timer);
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||JSON.stringify(data.error));
+    const reply=data.choices[0].message.content.trim();
+    await new Promise(r=>setTimeout(r,300+Math.random()*400));
+    hideTyping();addMsg('him',reply,true);
+  }catch(e){
+    hideTyping();
+    const msg=e.name==='AbortError'?'⚠ 请求超时，DeepSeek服务器响应慢，请重试':'⚠ '+e.message;
+    const d=document.createElement('div');d.className='ts';d.textContent=msg;document.getElementById('msgs').appendChild(d);scrollBot();
+  }
+  busy=false;
+}
+
+const fnMsgs={
+  voice:['接一下。|||他靠在窗边，手指扣着手机边框，眼神定在屏幕上等着。|||接不接是一回事，他已经拨出去了。'],
+  video:['开视频。|||他点开视频请求，手指停在发送键上片刻，然后按下去。|||他想看她，就这一个理由。'],
+};
+function fnAct(type){
+  if(type==='transfer'){doTransfer();return}
+  const arr=fnMsgs[type];
+  const txt=arr[Math.floor(Math.random()*arr.length)];
+  tsIfNeeded(false);renderMsg('him',txt);
+  hist.push({role:'him',text:txt,t:Date.now()});
+  localStorage.setItem('jy_hist',JSON.stringify(hist.slice(-80)));
+  scrollBot();
+}
+
+function doTransfer(){
+  const amount=prompt('转账金额（¥）','520');
+  if(!amount)return;
+  const num=parseFloat(amount);if(isNaN(num)||num<=0){toast('请输入有效金额');return}
+  const himText=`[TRANSFER:${num.toFixed(2)}:已收款]|||他把手机放回桌上，金额是他算过的数字。|||数字本身就是一句话。`;
+  tsIfNeeded(false);renderMsg('him',himText);hist.push({role:'him',text:himText,t:Date.now()});
+  setTimeout(()=>{
+    const meText=`[TRANSFER:${num.toFixed(2)}:已被接收]`;
+    renderMsg('me',meText);hist.push({role:'me',text:meText,t:Date.now()});
+    localStorage.setItem('jy_hist',JSON.stringify(hist.slice(-80)));scrollBot();
+  },800);
+}
+
+const EMOJIS=['😊','😘','🥰','😍','🥺','😭','😤','🫠','🤭','😏','🙈','💕','💗','💞','🫶','🤍','✨','🌙','🌸','🌷','🧊','💫','🍵','🫂','👀','🐰','🐱','🫐','🍓','🎀'];
+let emojiOpen=false;
+function toggleEmoji(){
+  emojiOpen=!emojiOpen;
+  const p=document.getElementById('emojiPanel');
+  if(emojiOpen){
+    if(!p.children.length){EMOJIS.forEach(e=>{const d=document.createElement('div');d.className='ep';d.textContent=e;d.onclick=()=>sendEmoji(e);p.appendChild(d)})}
+    p.classList.add('show');
+  }else{p.classList.remove('show')}
+}
+function sendEmoji(e){emojiOpen=false;document.getElementById('emojiPanel').classList.remove('show');addMsg('me',e,true);scrollBot()}
+
+function openSet(){document.getElementById('ak').value=apiKey;document.getElementById('mn').value=myName;document.getElementById('ov').classList.remove('hide')}
+function bgClose(e){if(e.target===document.getElementById('ov'))document.getElementById('ov').classList.add('hide')}
+function saveSet(){
+  apiKey=document.getElementById('ak').value.trim();
+  myName=document.getElementById('mn').value.trim()||'栀栀';
+  localStorage.setItem('jy_key',apiKey);localStorage.setItem('jy_me',myName);
+  document.getElementById('ov').classList.add('hide');toast('设置已保存 ✓');
+}
+function clearHistory(){
+  if(!confirm('确定清空所有聊天记录？'))return;
+  hist=[];localStorage.removeItem('jy_hist');document.getElementById('msgs').innerHTML='';loadHistory();
+  document.getElementById('ov').classList.add('hide');toast('已清空');
+}
+
+loadHistory();
+if(!apiKey)setTimeout(()=>{openSet();toast('请先填写 DeepSeek API Key ✦')},600);
+</script>
+</body>
+</html>
